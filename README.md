@@ -213,7 +213,7 @@ Generated directly from the cached `gmptoday.in` datasets (`performance.json` & 
 | `alerts` | List server-side price alerts |
 | `auctions` | Holdings available in current auctions |
 
-### Intraday Trading (v3.0 — Free Official Kite CLI)
+### Intraday Trading (v3.0 - Free Official Kite CLI)
 | Command | Description |
 | --- | --- |
 | `levels <SYM>` | PDH/PDL/PDC, Classic & Camarilla Pivot Points, ORB 15m/30m |
