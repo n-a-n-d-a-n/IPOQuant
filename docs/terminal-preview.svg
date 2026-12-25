@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 350" width="820" height="350">
+  <rect width="820" height="350" rx="12" fill="#0b1120" stroke="#334155" stroke-width="1.2"/>
+  <rect width="820" height="34" rx="12" fill="#1e293b"/>
+  <rect y="22" width="820" height="12" fill="#1e293b"/>
+  <circle cx="20" cy="17" r="6" fill="#ef4444"/>
+  <circle cx="40" cy="17" r="6" fill="#f59e0b"/>
+  <circle cx="60" cy="17" r="6" fill="#22c55e"/>
+  <text x="410" y="21" text-anchor="middle" fill="#cbd5e1" font-family="Consolas,monospace" font-size="12">Windows PowerShell — ipoquant (Demo Preview)</text>
+  <g font-family="Consolas,Cascadia Mono,monospace" font-size="12.5">
+    <text x="22" y="64" fill="#38bdf8" font-weight="bold">IPOQuant &gt;</text>
+    <text x="112" y="64" fill="#e2e8f0">chart DEMOIPO 5minute 2</text>
+
+    <text x="22" y="92" fill="#38bdf8" font-weight="bold">NSE:DEMOIPO (5minute, 66 bars)</text>
+    <text x="295" y="92" fill="#94a3b8">O: ₹509.00  H: ₹526.00  L: ₹495.05</text>
+    <text x="580" y="92" fill="#22c55e">C: ₹518.40 (+1.85%)</text>
+
+    <text x="22" y="122" fill="#64748b">526.00 ┤</text><text x="102" y="122" fill="#22c55e">                     ●</text>
+    <text x="22" y="140" fill="#64748b">520.00 ┤</text><text x="102" y="140" fill="#22c55e">          ●●  ●     │ │   ●●   ●</text>
+    <text x="22" y="158" fill="#64748b">514.00 ┤</text><text x="102" y="158" fill="#22c55e">        ●●  │● │   ●   ●●   ●●  ●●●</text>
+    <text x="22" y="176" fill="#64748b">508.00 ┤</text><text x="102" y="176" fill="#22c55e">   ●● ●●    ●   ●●●  ●●</text>
+    <text x="22" y="194" fill="#64748b">502.00 ┤</text><text x="102" y="194" fill="#22c55e">●●●  ●</text>
+    <text x="22" y="212" fill="#64748b">       └──────────────────────────────────────────────────────</text>
+    <text x="22" y="229" fill="#64748b">        10:00                 12:45                      15:25</text>
+
+    <text x="22" y="264" fill="#38bdf8" font-weight="bold">IPOQuant &gt;</text>
+    <text x="112" y="264" fill="#e2e8f0">live DEMOIPO --above 515 --toast</text>
+    <text x="22" y="290" fill="#cbd5e1">┌─────────────┬────────────┬──────────┬────────┬────────────┐</text>
+    <text x="22" y="308" fill="#cbd5e1">│ NSE:DEMOIPO │</text><text x="148" y="308" fill="#22c55e" font-weight="bold">▲ ₹518.40</text><text x="234" y="308" fill="#22c55e"> +₹9.40 </text><text x="315" y="308" fill="#22c55e"> +1.85% </text><text x="394" y="308" fill="#facc15"> NEW HIGH  </text><text x="488" y="308" fill="#cbd5e1">│</text>
+    <text x="22" y="326" fill="#cbd5e1">└─────────────┴────────────┴──────────┴────────┴────────────┘</text>
+  </g>
+</svg>
