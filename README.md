@@ -1,6 +1,6 @@
 # IPOQuant v2.0
 
-A modular terminal workspace combining **Zerodha Kite Connect**, the **official free Zerodha Kite CLI** (`kite 0.2.11`), and **Indian IPO research & analytics** — **read-only by default** with strictly guarded dry-run order commands.
+A modular terminal workspace combining **Zerodha Kite Connect**, the **official free Zerodha Kite CLI** (`kite 0.2.11`), and **Indian IPO research & analytics** - **read-only by default** with strictly guarded dry-run order commands.
 
 ## Quick Start
 
