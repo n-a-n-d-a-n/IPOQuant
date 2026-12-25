@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+venv/
+__pycache__/
+*.log
+access_token.txt
+secrets/
+exports/
+watchlist.json
+journal.json
+cache/
+.ipoquant_history
