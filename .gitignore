@@ -9,5 +9,6 @@ secrets/
 exports/
 watchlist.json
 journal.json
+intraday_journal.json
 cache/
 .ipoquant_history

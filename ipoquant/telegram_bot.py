@@ -10,6 +10,7 @@ from .config import (
     GMPTODAY_PERF_URL,
 )
 from .formatting import console, normalize_symbol, to_float, to_int
+from .intraday import DEFAULT_SCAN_BASKET, calculate_position_size
 from .ipo import _score_ipo
 from .journal import _entry_pnl, _load_journal
 from .kite_free import DEFAULT_INDICES, _run_kite_json
@@ -68,7 +69,9 @@ def handle_bot_command(session, text: str) -> str | None:
             "/pnl - Gross P&L summary\n\n"
             "Market:\n"
             "/indices - NIFTY, BANKNIFTY, SENSEX, VIX\n"
-            "/quote <SYM> - Quote snapshot\n\n"
+            "/quote <SYM> - Quote snapshot\n"
+            "/scan - Liquid stocks mover & gap scanner\n"
+            "/risk <cap> <%> <entry> <sl> [tgt]\n\n"
             "IPO Research:\n"
             "/ipos - Upcoming/open IPOs with GMP\n"
             "/score - Conviction scores\n"
@@ -279,6 +282,38 @@ def handle_bot_command(session, text: str) -> str | None:
         msg = f"Allotment Odds ({sub_x:.2f}x, {apps} PAN):\nPer PAN: {p_one * 100:.2f}%\nAt least 1: {p_any * 100:.2f}%"
         if amt > 0:
             msg += f"\nCapital Blocked: {_plain_inr(amt * apps)}"
+        return msg
+
+    if cmd == "/scan":
+        data = _run_kite_json(["market", "quote", *DEFAULT_SCAN_BASKET])
+        if not isinstance(data, dict) or not data:
+            return "Could not run scanner (check kite-tui login)."
+        items = []
+        for sym in DEFAULT_SCAN_BASKET:
+            q = data.get(sym) or {}
+            ohlc = q.get("ohlc") or {}
+            ltp = to_float(q.get("last_price"))
+            prev = to_float(ohlc.get("close"))
+            if ltp > 0 and prev > 0:
+                items.append((sym.split(":", 1)[-1], ltp, (ltp - prev) / prev * 100.0))
+        items.sort(key=lambda x: abs(x[2]), reverse=True)
+        lines = ["Intraday Movers:"]
+        for s, ltp, pct in items[:8]:
+            lines.append(f"- {s}: {_plain_inr(ltp)} ({pct:+.2f}%)")
+        return "\n".join(lines)
+
+    if cmd == "/risk":
+        if len(args) < 4:
+            return "Usage: /risk <capital> <risk_pct> <entry> <sl> [target]"
+        try:
+            cap, rpct, entry, sl = float(args[0]), float(args[1]), float(args[2]), float(args[3])
+            tgt = float(args[4]) if len(args) >= 5 else None
+            r = calculate_position_size(cap, rpct, entry, sl, tgt)
+        except ValueError as err:
+            return f"Invalid input: {err}"
+        msg = f"{r['direction']} | Qty: {r['qty']} | Risk: {_plain_inr(r['actual_risk'])} | Cap: {_plain_inr(r['capital_used'])}"
+        if r["rr_ratio"] is not None:
+            msg += f"\nR:R 1:{r['rr_ratio']:.2f} | MIS Net @ Target: {_plain_inr(r['mis_net_target'], True)}"
         return msg
 
     if cmd == "/journal":

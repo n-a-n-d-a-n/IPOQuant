@@ -14,6 +14,7 @@ from .cache import clear_cache
 from .config import CACHE_DIR, ENV_FILE, HISTORY_FILE, TOKEN_FILE, clean_kite_env, find_kite_cli
 from .extras import cmd_notify, cmd_registrar, cmd_report
 from .formatting import console
+from .intraday import cmd_ijournal, cmd_levels, cmd_mis_pnl, cmd_plan, cmd_risk, cmd_scan
 from .ipo import (
     cmd_allot,
     cmd_calc,
@@ -98,6 +99,12 @@ ALL_COMMAND_NAMES = [
     "notify",
     "bot",
     "bot-chatid",
+    "levels",
+    "risk",
+    "mis-pnl",
+    "scan",
+    "plan",
+    "ijournal",
     "watch",
     "export",
     "ipos",
@@ -227,6 +234,14 @@ def cmd_help() -> None:
             ("gtt", "List server-side GTT triggers"),
             ("alerts", "List server-side price alerts"),
             ("auctions", "Holdings available in current auctions"),
+        ]),
+        ("Intraday Trading (v3.0)", [
+            ("levels <SYM>", "PDH/PDL, Classic & Camarilla Pivots, ORB 15m/30m"),
+            ("risk <c> <%> ...", "Position sizer & R:R (risk 50000 1 1500 1485 1530)"),
+            ("mis-pnl <b> <s> <q>", "Zerodha intraday MIS charges & breakeven"),
+            ("scan \\[nifty|watch]", "Multi-stock mover, gap % & day-range scanner"),
+            ("plan <SYM> ...", "Unified checklist: levels + risk + MIS margin"),
+            ("ijournal \\[cmd]", "Setup journal: list, add, close, summary, rm"),
         ]),
         ("IPO Research & Tools (No login needed)", [
             ("ipos \\[-r]", "Upcoming & open Indian IPOs with GMP (-r forces refresh)"),
@@ -360,6 +375,12 @@ def run_repl() -> None:
         "notify": cmd_notify,
         "bot": lambda _a: cmd_bot(session),
         "bot-chatid": lambda _a: cmd_bot_chatid(),
+        "levels": cmd_levels,
+        "risk": cmd_risk,
+        "mis-pnl": cmd_mis_pnl,
+        "scan": cmd_scan,
+        "plan": cmd_plan,
+        "ijournal": cmd_ijournal,
         "watch": lambda a: cmd_watch(session, a),
         "netpnl": lambda a: cmd_netpnl(session, a),
         "kite-tui": lambda _a: cmd_kite_tui(),

@@ -10,6 +10,7 @@ import ipoquant.cache as cache_mod
 from ipoquant.analytics import analyze_tradebook_rows, compute_indicators
 from ipoquant.config import STRIPPED_KITE_ENV_VARS, clean_kite_env
 from ipoquant.formatting import fmt_inr, normalize_symbol
+from ipoquant.intraday import calculate_mis_net, calculate_position_size, compute_pivots
 from ipoquant.ipo import _score_ipo
 from ipoquant.journal import _entry_pnl
 from ipoquant.kite_free import _sparkline
@@ -164,7 +165,29 @@ class TestIPOQuantMath(unittest.TestCase):
         self.assertIn("784.00", calc_txt)
         allot_txt = handle_bot_command(sess, "/allot 10 2 15000")
         self.assertIn("19.00%", allot_txt)
+        risk_txt = handle_bot_command(sess, "/risk 50000 1 1500 1485 1530")
+        self.assertIn("Qty: 33", risk_txt)
+        self.assertIn("1:2.00", risk_txt)
         self.assertIsNone(handle_bot_command(sess, "plain chat message"))
+
+    def test_intraday_pivots_mis_and_position_sizing(self):
+        piv = compute_pivots(520.0, 480.0, 500.0)
+        self.assertAlmostEqual(piv["p"], 500.0, places=2)
+        self.assertAlmostEqual(piv["r1"], 520.0, places=2)
+        self.assertAlmostEqual(piv["s1"], 480.0, places=2)
+        self.assertAlmostEqual(piv["range_pct"], 8.0, places=2)
+
+        mis = calculate_mis_net(1500.0, 1530.0, 20)
+        self.assertAlmostEqual(mis["gross_pnl"], 600.0, places=2)
+        self.assertGreater(mis["brokerage"], 0.0)
+        self.assertLess(mis["total_charges"], 60.0)
+        self.assertAlmostEqual(mis["net_pnl"], mis["gross_pnl"] - mis["total_charges"], places=2)
+
+        sz = calculate_position_size(50000.0, 1.0, 1500.0, 1485.0, 1530.0)
+        self.assertEqual(sz["direction"], "LONG")
+        self.assertEqual(sz["qty"], 33)
+        self.assertAlmostEqual(sz["rr_ratio"], 2.0, places=2)
+        self.assertIsNotNone(sz["mis_net_target"])
 
     def test_tick_direction(self):
         self.assertIn("▲", tick_direction(500.0, 505.0))

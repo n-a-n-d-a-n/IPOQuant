@@ -1,14 +1,14 @@
 <div align="center">
 
-# IPOQuant v2.0
+# IPOQuant v3.0
 
-**A modular terminal, web dashboard, and Telegram workspace for Zerodha Kite & Indian IPO research.**
+**A modular terminal, web dashboard, and Telegram workspace for Zerodha Kite, intraday trading & Indian IPO research.**
 
 *Free Kite CLI WebSocket ticks, intraday charts, technical indicators, option chains, IPO GMP backtesting, allotment odds, FIFO tax analysis, and strictly guarded dry-run order execution.*
 
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20PowerShell-0078D4?logo=windows&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-14%20passing-22c55e)
+![Tests](https://img.shields.io/badge/Tests-15%20passing-22c55e)
 ![Safety](https://img.shields.io/badge/Orders-DRY--RUN%20by%20default-f59e0b)
 ![Data](https://img.shields.io/badge/IPO%20Data-gmptoday.in%20(CC%20BY%204.0)-38bdf8)
 
@@ -27,8 +27,10 @@
 ## Table of Contents
 
 - [Why IPOQuant?](#why-ipoquant)
+- [Version History / Changelog](#version-history--changelog)
 - [Architecture](#architecture)
 - [Guarded Order Safety Flow](#guarded-order-safety-flow)
+- [Intraday Toolkit (v3.0 Preview)](#intraday-toolkit-v30-preview)
 - [Live IPO Backtest Charts](#live-ipo-backtest-charts)
 - [Complete Command Reference](#complete-command-reference)
 - [Quick Start (Any Windows PC)](#quick-start-any-windows-pc)
@@ -59,6 +61,22 @@
 
 ---
 
+## Version History / Changelog
+
+```mermaid
+flowchart LR
+    V1["v1.0 — Core CLI<br/>Single-file connect.py<br/>OAuth + read-only REPL"] --> V2["v2.0 — Modular + IPO & Bot<br/>13-module ipoquant/ package<br/>Free Kite CLI, WebSocket, TA,<br/>IPO GMP backtest, Web UI,<br/>Telegram bot, guarded orders"]
+    V2 --> V3["v3.0 — Intraday Edition<br/>intraday.py module<br/>Pivots/ORB, risk sizer,<br/>MIS charges, mover scanner,<br/>pre-trade plan & R-journal"]
+```
+
+| Version | Release Highlights |
+| --- | --- |
+| **v1.0** *(Foundation)* | Single-script interactive CLI (`connect.py`) with Zerodha Kite Connect OAuth (`127.0.0.1:8000`), daily `access_token.txt` reuse, responsive `rich` tables/cards, and core read-only commands: `dashboard`, `holdings`, `funds`, `positions`, `orders`, `trades`, `pnl`, `login`, `logout`, `help`, `exit`. |
+| **v2.0** *(Modular + IPO + Bot)* | Refactored into `ipoquant/` package with `prompt_toolkit` Tab autocomplete & history, 10-min TTL JSON caching (`gmptoday.in` CC BY 4.0), IPO research (`ipos`, `ipo-score`, `ipo-perf`, `ipo-accuracy`, `ipo-backtest`, `ipo-cal` `.ics`, `portfolio-ipo`, `calc`, `allot`, `registrar`, `journal`), free official `kite` CLI integration (`indices`, `quote` fallback, `live` WebSocket with `▲`/`▼` arrows & 5-level depth + toast/webhook alerts, `search`, `candles`, `chart`, `ta`, `options`, `mf`, `gtt`, `alerts`, `auctions`, `preview-margin`), `netpnl` & `tradebook` FIFO tax analyzer, HTML `report` & live `web` dashboard, guarded dry-run writes (`buy`, `sell`, `modify`, `cancel`, `gtt-add`, `gtt-rm`, `alert-add`, `alert-rm`) with pre-flight checks & `CONFIRM`, `doctor`, PowerShell `ipoquant` shortcut, and locked READ-ONLY Telegram bot (`bot`, `bot-chatid`). |
+| **v3.0** *(Intraday Edition)* | Added `ipoquant/intraday.py` for non-IPO daily stock trading: `levels` (PDH/PDL/PDC, Classic & Camarilla Pivots, ORB 15m/30m), `risk` (position sizer & R:R with MIS net target), `mis-pnl` (Zerodha intraday charges, ₹0 DP), `scan` (one-shot multi-stock mover/gap/day-position scanner), `plan` (unified `levels` + `risk` + `preview-margin MIS` checklist), `ijournal` (separate setup journal tracking R-multiples & win rate by setup), plus Telegram `/scan` & `/risk`. |
+
+---
+
 ## Architecture
 
 ```mermaid
@@ -71,16 +89,19 @@ flowchart LR
     CLI --> KF["Official kite CLI<br/>clean_kite_env()"]
     CLI --> IPO["IPO Engine<br/>cache.py (10m TTL)"]
     CLI --> ANA["Analytics<br/>pandas / numpy"]
+    CLI --> INT["intraday.py (v3.0)<br/>Pivots / Risk / Scan / MIS"]
     CLI --> TRD["trade.py<br/>Pre-flight + CONFIRM"]
 
     BOT --> KC
     BOT --> KF
     BOT --> IPO
+    BOT --> INT
     WEB --> KC
     WEB --> IPO
 
     KC --> Z1["Zerodha Kite Connect"]
     KF --> Z2["api-mobile.kite.trade<br/>& wss://ws.kite.trade"]
+    INT --> KF
     TRD --> KF
     IPO --> G["gmptoday.in<br/>CC BY 4.0 JSON Feeds"]
 ```
@@ -105,6 +126,16 @@ flowchart TD
     G -- "No / Ctrl+C" --> F
     G -- "Yes" --> H["Execute via kite CLI<br/>(--confirm)"]
 ```
+
+---
+
+## Intraday Toolkit (v3.0 Preview)
+
+<p align="center">
+  <img src="docs/intraday-overview.svg" alt="IPOQuant v3.0 — Intraday Pivot Ladder and Position Sizing R:R Preview" width="100%" />
+</p>
+
+> Extends IPOQuant beyond IPOs with **Classic & Camarilla Pivots**, **ORB 15m/30m**, **1%-rule position sizing**, **exact MIS charges (₹0 DP)**, **one-shot liquid scanner**, **unified pre-trade checklist**, and an **R-multiple setup journal**.
 
 ---
 
@@ -181,6 +212,16 @@ Generated directly from the cached `gmptoday.in` datasets (`performance.json` & 
 | `gtt` | List server-side GTT triggers |
 | `alerts` | List server-side price alerts |
 | `auctions` | Holdings available in current auctions |
+
+### Intraday Trading (v3.0 — Free Official Kite CLI)
+| Command | Description |
+| --- | --- |
+| `levels <SYM>` | PDH/PDL/PDC, Classic & Camarilla Pivot Points, ORB 15m/30m |
+| `risk <cap> <risk%> <entry> <sl> [target]` | Position sizer, max risk ₹, R:R ratio & MIS net profit |
+| `mis-pnl <buy> <sell> <qty>` | Zerodha intraday MIS charges (STT 0.025% sell, no DP charge) & breakeven |
+| `scan [nifty\|watch]` | Multi-stock intraday scanner (Chg %, Gap %, Day Range Pos %, Volume) |
+| `plan <SYM> <cap> <risk%> <entry> <sl> [tgt]` | Unified pre-trade checklist: `levels` + `risk` + `preview-margin MIS` |
+| `ijournal [list\|add\|close\|summary\|rm]` | Local intraday setup journal with R-multiple & win rate by setup |
 
 ### IPO Research & Personal Tracker (No Login Required)
 | Command | Description |
@@ -280,7 +321,7 @@ function ipoquant {
 5. Restart `ipoquant` and run **`bot`** (`Ctrl + C` in PowerShell to stop).
 
 **Available Telegram commands (strictly read-only, locked to `TELEGRAM_CHAT_ID`):**
-`/dashboard`, `/holdings`, `/funds`, `/positions`, `/orders`, `/pnl`, `/indices`, `/quote <SYM>`, `/ipos`, `/score`, `/perf [query]`, `/calc <p> <lot> [lots] [gmp]`, `/allot <x> [apps] [amt]`, `/journal`, `/help`
+`/dashboard`, `/holdings`, `/funds`, `/positions`, `/orders`, `/pnl`, `/indices`, `/quote <SYM>`, `/scan`, `/risk <cap> <%> <entry> <sl> [tgt]`, `/ipos`, `/score`, `/perf [query]`, `/calc <p> <lot> [lots] [gmp]`, `/allot <x> [apps] [amt]`, `/journal`, `/help`
 
 ---
 
@@ -328,10 +369,11 @@ IPOQuant/
 ├── .env.example                # Safe credentials template (no secrets)
 ├── docs/
 │   ├── terminal-preview.svg    # Demo terminal preview graphic
+│   ├── intraday-overview.svg   # v3.0 intraday pivot ladder & R:R preview
 │   ├── ipo-backtest-segments.svg
 │   └── ipo-gmp-buckets.svg
 ├── ipoquant/
-│   ├── __init__.py             # Package version (2.0.0)
+│   ├── __init__.py             # Package version (3.0.0)
 │   ├── config.py               # Paths, URLs, cache TTL, clean_kite_env()
 │   ├── formatting.py           # Rich console, INR/P&L helpers, compact cards
 │   ├── auth.py                 # Kite Connect OAuth login & daily token reuse
@@ -340,6 +382,7 @@ IPOQuant/
 │   ├── kite_free.py            # Free Kite CLI wrappers, ASCII chart, preview-margin
 │   ├── stream.py               # Free WebSocket ticker, ▲/▼ arrows, 5-level depth, alerts
 │   ├── analytics.py            # Technical indicators (`ta`) & FIFO tradebook analyzer
+│   ├── intraday.py             # v3.0: pivots/ORB, risk sizer, MIS charges, scanner, plan, ijournal
 │   ├── ipo.py                  # IPO feeds, scoring, backtest, allotment odds, calendar
 │   ├── journal.py              # Local IPO application tracker (`journal.json`)
 │   ├── extras.py               # HTML report, registrar directory, toast & webhook alerts
@@ -357,7 +400,7 @@ IPOQuant/
 
 ## Security & Privacy Model
 
-- **Git-ignored local state:** `.env`, `access_token.txt`, `venv/`, `exports/`, `watchlist.json`, `journal.json`, `cache/`, `.ipoquant_history`, `secrets/`.
+- **Git-ignored local state:** `.env`, `access_token.txt`, `venv/`, `exports/`, `watchlist.json`, `journal.json`, `intraday_journal.json`, `cache/`, `.ipoquant_history`, `secrets/`.
 - **Local-only servers:** OAuth callback (`127.0.0.1:8000`) and web dashboard (`127.0.0.1:8080`) bind strictly to localhost.
 - **Telegram lockdown:** only `TELEGRAM_CHAT_ID` can query the bot; write/order commands do not exist on Telegram.
 - **Order safety:** all write commands default to `--dry-run`; live orders additionally require passing holdings/cash/open-sell pre-flight checks **and** typing exact `CONFIRM`.
